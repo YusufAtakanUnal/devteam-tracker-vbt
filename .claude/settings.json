@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(docker --version)",
+      "Bash(docker compose *)",
+      "Bash(docker info *)",
+      "Bash(where psql *)",
+      "Bash(PGPASSWORD='' '/c/Program Files/PostgreSQL/17/bin/psql.exe' -U postgres -h localhost -p 5432 -tc 'SELECT '\\\\''baglandi'\\\\'';')",
+      "Bash(docker rm *)",
+      "Bash(docker run *)",
+      "PowerShell(Get-ChildItem -Recurse -File \"c:\\\\Users\\\\yusuf\\\\OneDrive\\\\Masaüstü\\\\vbt\\\\src\" | Where-Object { $_.FullName -notmatch 'target' } | Select-Object -ExpandProperty FullName)",
+      "PowerShell($f=\"C:\\\\Users\\\\yusuf\\\\OneDrive\\\\Masaüstü\\\\vbt\\\\src\\\\main\\\\resources\\\\static\\\\index.html\"; \\(Get-Content $f | Measure-Object -Line\\).Lines; \"---FIRST 40---\"; Get-Content $f -TotalCount 40)",
+      "PowerShell(Get-Job -Name vbtapp)",
+      "PowerShell(Receive-Job -Name vbtapp -Keep 2>&1)",
+      "PowerShell(\"---receive---\")",
+      "PowerShell(cd \"C:\\\\Users\\\\yusuf\\\\OneDrive\\\\Masaüstü\\\\vbt\"; $env:SEED_PM_EMAIL=\"pm@teamtracker.local\"; $env:SEED_PM_PASSWORD=\"changeme123\"; .\\\\mvnw.cmd -o spring-boot:run \"-Dspring-boot.run.arguments=--spring.datasource.url=jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1 --spring.datasource.driver-class-name=org.h2.Driver --spring.datasource.username=sa --spring.datasource.password= --spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.H2Dialect\")",
+      "Bash(seq 1 90)",
+      "Bash(grep -qE 'Started VbtApplication|APPLICATION FAILED TO START|BUILD FAILURE' C:/Users/yusuf/AppData/Local/Temp/claude/c--Users-yusuf-OneDrive-Masa-st--vbt/4c84da9f-5051-4627-a61c-a7e699011529/tasks/bqnjgxbji.output)",
+      "Bash(break)",
+      "Bash(sleep 2)",
+      "Bash(grep -E 'Started VbtApplication|APPLICATION FAILED TO START|BUILD FAILURE|Tomcat started|PROJECT_MANAGER olusturuldu' C:/Users/yusuf/AppData/Local/Temp/claude/c--Users-yusuf-OneDrive-Masa-st--vbt/4c84da9f-5051-4627-a61c-a7e699011529/tasks/bqnjgxbji.output)",
+      "PowerShell($c=Get-NetTCPConnection -LocalPort 8080 -State Listen -ErrorAction SilentlyContinue; if\\($c\\){ $c.OwningProcess | Select-Object -Unique | ForEach-Object { try{Stop-Process -Id $_ -Force; \"killed $_\"}catch{} } } else {\"bos\"}; Start-Sleep -Seconds 2; if\\(Get-NetTCPConnection -LocalPort 8080 -State Listen -ErrorAction SilentlyContinue\\){\"dolu\"}else{\"serbest\"})"
+    ],
+    "additionalDirectories": [
+      "C:\\Users\\yusuf\\OneDrive\\Masa�st�\\vbt\\src\\main\\java\\com\\teamtracker\\vbt\\dto\\request"
+    ]
+  }
+}

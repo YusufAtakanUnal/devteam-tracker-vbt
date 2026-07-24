@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DevTeam Tracker</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+  :root {
+    --bg: #0f172a; --panel: #1e293b; --panel2: #273449;
+    --border: #334155; --text: #e2e8f0; --muted: #94a3b8;
+    --primary: #6366f1; --primary-h: #818cf8;
+    --green: #22c55e; --red: #ef4444; --amber: #f59e0b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.5;
+  }
+  header {
+    padding: 20px 28px; background: linear-gradient(90deg, #1e1b4b, #312e81);
+    border-bottom: 1px solid var(--border); display: flex; align-items: center;
+    justify-content: space-between; flex-wrap: wrap; gap: 12px;
+  }
+  header h1 { margin: 0; font-size: 22px; letter-spacing: .3px; }
+  header p { margin: 2px 0 0; color: #c7d2fe; font-size: 13px; }
+  header a { color: #c7d2fe; font-size: 13px; text-decoration: none; border: 1px solid #4f46e5; padding: 6px 12px; border-radius: 8px; }
+  header a:hover { background: #4f46e5; }
+  .who { display: flex; align-items: center; gap: 12px; }
+  .who .me { font-size: 13px; color: #c7d2fe; text-align: right; }
+  .who .me b { display: block; color: #fff; font-size: 14px; }
+  .who button { background: transparent; color: #c7d2fe; font-size: 13px; border: 1px solid #4f46e5; padding: 6px 12px; border-radius: 8px; cursor: pointer; }
+  .who button:hover { background: #4f46e5; }
+  nav { display: flex; gap: 6px; padding: 14px 28px 0; flex-wrap: wrap; }
+  nav button {
+    background: transparent; color: var(--muted); border: none; padding: 10px 16px;
+    cursor: pointer; font-size: 14px; border-radius: 8px 8px 0 0; font-weight: 500;
+  }
+  nav button.active { background: var(--panel); color: var(--text); }
+  main { padding: 20px 28px 60px; }
+  .tab { display: none; }
+  .tab.active { display: block; }
+  .grid { display: grid; grid-template-columns: 340px 1fr; gap: 20px; align-items: start; }
+  @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 12px; padding: 18px;
+  }
+  .card h2 { margin: 0 0 14px; font-size: 15px; color: var(--primary-h); }
+  label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
+  input, select, textarea {
+    width: 100%; padding: 9px 11px; background: var(--panel2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 8px; font-size: 14px;
+    font-family: inherit; resize: vertical;
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
+  button.btn {
+    margin-top: 14px; width: 100%; padding: 10px; background: var(--primary);
+    color: #fff; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600;
+  }
+  button.btn:hover { background: var(--primary-h); }
+  button.mini {
+    padding: 5px 10px; font-size: 12px; background: var(--primary); color: #fff;
+    border: none; border-radius: 6px; cursor: pointer;
+  }
+  button.mini:hover { background: var(--primary-h); }
+  button.mini:disabled { opacity: .4; cursor: default; }
+  button.mini:disabled:hover { background: var(--primary); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; }
+  tbody tr:hover { background: var(--panel2); }
+  .row-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .row-head h2 { margin: 0; }
+  .badge {
+    display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px;
+    font-weight: 600; background: #312e81; color: #c7d2fe;
+  }
+  .badge.green { background: #14532d; color: #86efac; }
+  .badge.amber { background: #78350f; color: #fcd34d; }
+  .badge.red { background: #7f1d1d; color: #fecaca; }
+  /* Gorev kartinda sol ustteki BUG rozeti */
+  .block .type-badge {
+    display: inline-block; padding: 1px 8px; border-radius: 6px; font-size: 10px;
+    font-weight: 700; letter-spacing: .4px; margin-bottom: 6px;
+  }
+  .type-badge.bug { background: #7f1d1d; color: #fecaca; }
+  .type-badge.task { background: #1e3a8a; color: #bfdbfe; }
+  .block-top { display: flex; justify-content: space-between; align-items: center; }
+  .block-del {
+    background: transparent; border: none; cursor: pointer; font-size: 13px;
+    opacity: .55; padding: 0 2px; line-height: 1; transition: .15s;
+  }
+  .block-del:hover { opacity: 1; transform: scale(1.15); }
+  .pm-only { display: none; }        /* PM disindaki roller icin gizli */
+  body.is-pm .pm-only { display: block; }
+  /* Ek dosya onizleme */
+  .att-grid { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  .att {
+    border: 1px solid var(--border); border-radius: 8px; padding: 6px; background: var(--panel2);
+    width: 120px; font-size: 11px; color: var(--muted); text-align: center;
+  }
+  .att img { width: 100%; height: 70px; object-fit: cover; border-radius: 5px; margin-bottom: 4px; cursor: pointer; }
+  .att a { color: var(--primary-h); text-decoration: none; word-break: break-all; }
+  /* Takvim gunleri */
+  .cal-day { background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+  .cal-day h4 { margin: 0 0 8px; font-size: 13px; color: var(--primary-h); }
+  .cal-ev { font-size: 12px; padding: 4px 0; border-bottom: 1px dashed var(--border); }
+  .cal-ev:last-child { border-bottom: none; }
+  .cal-ev .tt { font-size: 10px; color: var(--muted); }
+  .toast {
+    position: fixed; bottom: 24px; right: 24px; padding: 14px 18px; border-radius: 10px;
+    font-size: 14px; max-width: 380px; box-shadow: 0 8px 24px rgba(0,0,0,.4);
+    opacity: 0; transform: translateY(10px); transition: .25s; z-index: 100; white-space: pre-line;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.ok { background: #065f46; color: #d1fae5; }
+  .toast.err { background: #7f1d1d; color: #fee2e2; }
+  .hint { font-size: 12px; color: var(--muted); margin: 4px 0 0; }
+  .empty { color: var(--muted); padding: 20px; text-align: center; font-size: 13px; }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .filters select, .filters input { width: auto; min-width: 130px; }
+
+  /* ==== Gorev panosu (board) ==== */
+  .board { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 10px; }
+  .col {
+    flex: 0 0 210px; background: var(--panel2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px; min-height: 90px;
+  }
+  .col h3 {
+    margin: 0 0 10px; font-size: 11px; text-transform: uppercase; letter-spacing: .3px;
+    color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  }
+  .col h3 .count {
+    background: #312e81; color: #c7d2fe; border-radius: 999px;
+    padding: 1px 8px; font-size: 11px; font-weight: 700;
+  }
+  .col.done h3 { color: #86efac; }
+  .block {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px; margin-bottom: 8px;
+  }
+  .block:last-child { margin-bottom: 0; }
+  .block .t { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .block .meta { font-size: 11px; color: var(--muted); margin: 1px 0; }
+  .block .meta b { color: var(--text); font-weight: 600; }
+  .block button.adv {
+    margin-top: 8px; width: 100%; padding: 6px; font-size: 12px; background: var(--primary);
+    color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;
+  }
+  .block button.adv:hover { background: var(--primary-h); }
+  .block button.adv:disabled { opacity: .35; cursor: default; }
+  .col .empty { padding: 8px; font-size: 12px; }
+
+  /* ==== Ilerlet modali ==== */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 200;
+    display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 22px; width: 100%; max-width: 380px;
+  }
+  .modal h2 { margin: 0 0 6px; font-size: 16px; color: var(--primary-h); }
+  .modal-actions { display: flex; gap: 8px; margin-top: 18px; }
+  .modal-actions button { flex: 1; padding: 9px; font-size: 14px; }
+  .modal-actions .ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+  .modal-actions .ghost:hover { background: var(--panel2); }
+  .note-item { background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-bottom: 8px; }
+  .note-item .head { font-size: 11px; color: var(--muted); margin-bottom: 4px; display: flex; justify-content: space-between; gap: 8px; }
+  .note-item .head b { color: var(--primary-h); }
+  .note-item .body { font-size: 13px; white-space: pre-line; }
+  #notes-list { max-height: 320px; overflow-y: auto; }
+
+  /* ==== Giris ekrani ==== */
+  #app { display: none; }
+  #auth {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+  }
+  .auth-box { width: 100%; max-width: 380px; }
+  .auth-box .brand { text-align: center; margin-bottom: 22px; }
+  .auth-box .brand h1 { margin: 0; font-size: 26px; }
+  .auth-box .brand p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+  #reg-fields { display: none; }
+
+  /* ============================================================
+     GELISTIRILMIS ARAYUZ (daha kullanici dostu) — cascade ile ustteki
+     kurallari gelistirir. Tum sinif/ID'ler ayni; sadece gorunum degisir.
+     ============================================================ */
+  :root {
+    --bg: #0b1120; --panel: #151d2e; --panel2: #1d2740;
+    --border: #2a3650; --text: #e8edf6; --muted: #93a1bd;
+    --primary: #6366f1; --primary-h: #818cf8;
+    --radius: 14px; --shadow: 0 10px 30px -12px rgba(0,0,0,.5);
+  }
+  body {
+    background:
+      radial-gradient(1200px 600px at 100% -10%, rgba(99,102,241,.14), transparent 60%),
+      radial-gradient(900px 500px at -10% 10%, rgba(139,92,246,.10), transparent 55%),
+      var(--bg);
+    background-attachment: fixed;
+  }
+
+  /* Header */
+  header {
+    padding: 16px 28px; background: rgba(21,29,46,.75); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  header h1 { font-size: 20px; display: flex; align-items: center; gap: 9px; }
+  .who button, header a {
+    border-color: var(--border); color: var(--text); background: var(--panel2);
+    transition: .15s; font-weight: 500;
+  }
+  .who button:hover, header a:hover { background: var(--primary); border-color: var(--primary); color:#fff; }
+  .who .me b { font-size: 14px; }
+  .who .me { line-height: 1.25; }
+
+  /* Nav — pill sekmeler */
+  nav {
+    gap: 8px; padding: 16px 28px 0; position: sticky; top: 0; z-index: 40;
+    background: linear-gradient(var(--bg), rgba(11,17,32,.6)); backdrop-filter: blur(6px);
+  }
+  nav button {
+    border-radius: 10px; padding: 9px 16px; transition: .15s;
+    border: 1px solid transparent;
+  }
+  nav button:hover { color: var(--text); background: var(--panel2); }
+  nav button.active {
+    background: var(--panel); color: var(--text); border-color: var(--border);
+    box-shadow: inset 0 -2px 0 var(--primary);
+  }
+
+  /* Kartlar */
+  .card {
+    border-radius: var(--radius); box-shadow: var(--shadow);
+    background: linear-gradient(180deg, var(--panel), #131b2b);
+  }
+  .card h2 { font-size: 14px; letter-spacing: .2px; display: flex; align-items: center; gap: 7px; }
+
+  /* Form alanlari */
+  label { font-size: 12px; letter-spacing: .2px; }
+  input, select, textarea { border-radius: 10px; transition: border-color .15s, box-shadow .15s; }
+  input:focus, select:focus, textarea:focus { box-shadow: 0 0 0 3px rgba(99,102,241,.25); }
+
+  /* Butonlar */
+  button.btn {
+    border-radius: 10px; transition: .15s; box-shadow: 0 6px 16px -8px var(--primary);
+    background: linear-gradient(180deg, var(--primary-h), var(--primary));
+  }
+  button.btn:hover { transform: translateY(-1px); filter: brightness(1.07); }
+  button.btn:active { transform: translateY(0); }
+  button.mini { border-radius: 8px; transition: .15s; }
+  button.mini:hover { filter: brightness(1.08); }
+  /* Tablo ici islem butonlari */
+  button.mini.ghost2 { background: var(--panel2); color: var(--text); border: 1px solid var(--border); }
+  button.mini.ghost2:hover { border-color: var(--primary); color: var(--primary-h); background: var(--panel2); }
+  button.mini.danger { background: #7f1d1d; color: #fecaca; }
+  button.mini.danger:hover { background: #991b1b; filter: none; }
+  td .act { display: inline-flex; gap: 6px; }
+
+  /* Rozetler */
+  .badge { border: 1px solid rgba(255,255,255,.06); }
+
+  /* Filtre cubugu */
+  .filters {
+    background: var(--panel2); border: 1px solid var(--border); border-radius: 12px;
+    padding: 10px; align-items: center;
+  }
+  .filters select, .filters input { border-radius: 9px; }
+
+  /* Board kartlari */
+  .col { border-radius: 12px; }
+  .block { border-radius: 10px; transition: .15s; }
+  .block:hover { border-color: var(--primary); transform: translateY(-1px); box-shadow: var(--shadow); }
+
+  /* Tablolar */
+  table { font-size: 13px; }
+  tbody tr { transition: background .12s; }
+
+  /* Modallar */
+  .modal { border-radius: var(--radius); box-shadow: 0 24px 60px -20px rgba(0,0,0,.7); max-width: 440px; }
+  .modal-overlay { backdrop-filter: blur(3px); }
+
+  /* Toast */
+  .toast { border-radius: 12px; box-shadow: 0 12px 30px -8px rgba(0,0,0,.6); }
+
+  /* ---- Giris ekrani ---- */
+  #auth {
+    background:
+      radial-gradient(800px 500px at 50% -10%, rgba(99,102,241,.22), transparent 60%), var(--bg);
+  }
+  .auth-box .brand h1 { font-size: 30px; }
+  #auth .card { padding: 24px; }
+  #auth .btn { width: 100%; }
+  .pm-quick {
+    background: linear-gradient(180deg, #10b981, #059669) !important;
+    box-shadow: 0 6px 16px -8px #10b981 !important;
+  }
+  /* "veya" ayraci */
+  .or { display: flex; align-items: center; gap: 10px; margin: 16px 0 12px; color: var(--muted); font-size: 12px; }
+  .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+  /* Ekli dosya kartlari — biraz daha belirgin */
+  .att { border-radius: 10px; transition: .15s; }
+  .att:hover { border-color: var(--primary); }
+
+  /* Takvim gunleri */
+  .cal-day { border-radius: 12px; }
+
+  /* Kucuk ekran: nav ve filtreler sarsin */
+  @media (max-width: 640px) {
+    header, nav, main { padding-left: 16px; padding-right: 16px; }
+    nav button { padding: 8px 12px; font-size: 13px; }
+  }
+
+  /* ============================================================
+     ÖZGÜN TEMA — "Ink & Amber": sicak koyu zemin + kehribar vurgu,
+     Space Grotesk basliklar. En sonda oldugu icin ustteki temayi ezer.
+     ============================================================ */
+  :root {
+    --bg: #0c0d11; --panel: #15171d; --panel2: #1c1f27;
+    --border: #262a33; --text: #eceef3; --muted: #949aa6;
+    --primary: #f5a524; --primary-h: #ffb840; --ink: #17120a;
+    --radius: 16px; --shadow: 0 18px 40px -22px rgba(0,0,0,.7);
+  }
+  body {
+    font-family: 'Inter', system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: radial-gradient(900px 520px at 100% -8%, rgba(245,165,36,.10), transparent 60%), var(--bg);
+    background-attachment: fixed;
+  }
+  h1, h2, h3, h4, nav button, .badge, .type-badge { font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif; }
+
+  /* Logo cipi (header + giris) */
+  .logo {
+    width: 30px; height: 30px; border-radius: 9px; display: inline-grid; place-items: center;
+    background: linear-gradient(145deg, var(--primary-h), var(--primary)); color: var(--ink);
+    font-weight: 700; font-size: 16px; box-shadow: 0 5px 16px -5px var(--primary);
+    font-family: 'Space Grotesk', sans-serif; flex: none;
+  }
+
+  /* Header */
+  header {
+    padding: 14px 26px; background: rgba(12,13,17,.82); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  header h1 { font-size: 19px; display: flex; align-items: center; gap: 10px; letter-spacing: .2px; }
+  header p { display: none; }
+  .who button, header a {
+    border-color: var(--border); color: var(--text); background: var(--panel2);
+    border-radius: 9px; transition: .15s; font-weight: 500;
+  }
+  .who button:hover, header a:hover { background: var(--panel); border-color: var(--primary); color: var(--primary-h); }
+
+  /* Nav — alt cizgi vurgulu sekmeler */
+  nav {
+    gap: 2px; padding: 12px 26px 0; position: sticky; top: 0; z-index: 40;
+    background: linear-gradient(var(--bg), rgba(12,13,17,.55)); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+  }
+  nav button {
+    border: none; border-radius: 8px 8px 0 0; padding: 11px 16px; letter-spacing: .2px;
+    position: relative; transition: color .15s; font-weight: 600; font-size: 13.5px; background: transparent;
+  }
+  nav button::after {
+    content: ""; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 2px;
+    background: var(--primary); border-radius: 2px; transform: scaleX(0); transition: transform .18s;
+  }
+  nav button:hover { color: var(--text); background: transparent; }
+  nav button.active { color: var(--primary-h); background: transparent; box-shadow: none; }
+  nav button.active::after { transform: scaleX(1); }
+
+  /* Kartlar */
+  .card {
+    border-radius: var(--radius); box-shadow: var(--shadow);
+    background: var(--panel); border: 1px solid var(--border); position: relative;
+  }
+  .card::before {
+    content: ""; position: absolute; inset: 0 0 auto 0; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.07), transparent);
+  }
+  .card h2 { font-size: 14px; letter-spacing: .3px; display: flex; align-items: center; gap: 9px; color: var(--text); }
+  .card h2::before { content: ""; width: 3px; height: 15px; border-radius: 2px; background: var(--primary); }
+
+  /* Form alanlari */
+  label { font-size: 12px; letter-spacing: .2px; color: var(--muted); }
+  input, select, textarea { border-radius: 10px; background: #0f1116; transition: border-color .15s, box-shadow .15s; }
+  input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(245,165,36,.22); }
+
+  /* Butonlar */
+  button.btn {
+    border-radius: 11px; transition: .15s; font-weight: 700; letter-spacing: .2px; color: var(--ink);
+    background: linear-gradient(180deg, var(--primary-h), var(--primary)); box-shadow: 0 8px 20px -10px var(--primary);
+  }
+  button.btn:hover { transform: translateY(-1px); filter: brightness(1.05); }
+  button.btn:active { transform: translateY(0); }
+  button.mini {
+    border-radius: 9px; transition: .15s; font-weight: 600; color: var(--ink);
+    background: linear-gradient(180deg, var(--primary-h), var(--primary));
+  }
+  button.mini:hover { filter: brightness(1.06); }
+  button.mini.ghost, .modal-actions .ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+  button.mini.ghost:hover, .modal-actions .ghost:hover { background: var(--panel2); color: var(--text); }
+  button.mini.ghost2 { background: var(--panel2); color: var(--text); border: 1px solid var(--border); }
+  button.mini.ghost2:hover { border-color: var(--primary); color: var(--primary-h); }
+  button.mini.danger { background: #3a1620; color: #ff8ba0; border: 1px solid #5b2130; }
+  button.mini.danger:hover { background: #4a1a28; filter: none; }
+
+  /* Rozetler */
+  .badge { border: 1px solid rgba(255,255,255,.07); background: var(--panel2); color: var(--text); letter-spacing: .2px; }
+  .badge.green { background: rgba(34,197,94,.14); color: #6ee7a0; border-color: rgba(34,197,94,.25); }
+  .badge.amber { background: rgba(245,165,36,.15); color: var(--primary-h); border-color: rgba(245,165,36,.3); }
+  .badge.red   { background: rgba(240,80,110,.14); color: #ff8ba0; border-color: rgba(240,80,110,.3); }
+
+  /* Filtre cubugu */
+  .filters { background: var(--panel2); border: 1px solid var(--border); border-radius: 12px; padding: 10px; align-items: center; }
+
+  /* Board */
+  .col { border-radius: 14px; background: #0f1116; border-color: var(--border); }
+  .col h3 .count { background: rgba(245,165,36,.16); color: var(--primary-h); }
+  .col.done h3 .count { background: rgba(34,197,94,.16); color: #6ee7a0; }
+  .block { border-radius: 11px; background: var(--panel); transition: .15s; }
+  .block:hover { border-color: var(--primary); transform: translateY(-2px); box-shadow: var(--shadow); }
+  .block .adv { background: var(--panel2); color: var(--primary-h); border: 1px solid var(--border); font-weight: 600; }
+  .block .adv:hover:enabled { background: var(--primary); color: var(--ink); border-color: var(--primary); }
+  .type-badge.task { background: rgba(94,124,255,.16); color: #9db2ff; }
+  .type-badge.bug  { background: rgba(240,80,110,.18); color: #ff8ba0; }
+
+  /* Tablolar */
+  th { color: var(--muted); }
+  tbody tr:hover { background: var(--panel2); }
+
+  /* Modallar */
+  .modal { border-radius: var(--radius); box-shadow: 0 30px 70px -24px rgba(0,0,0,.8); max-width: 440px; border: 1px solid var(--border); }
+  .modal h2 { color: var(--text); }
+  .modal-overlay { backdrop-filter: blur(4px); background: rgba(6,7,10,.66); }
+
+  /* Toast */
+  .toast { border-radius: 12px; box-shadow: 0 16px 36px -10px rgba(0,0,0,.7); font-weight: 500; }
+
+  /* Giris ekrani */
+  #auth { background: radial-gradient(700px 460px at 50% -6%, rgba(245,165,36,.16), transparent 62%), var(--bg); }
+  .auth-box .brand { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .auth-box .brand h1 { font-size: 26px; letter-spacing: .4px; }
+  .auth-box .logo { width: 54px; height: 54px; border-radius: 16px; font-size: 27px; }
+  #auth .card { padding: 26px; }
+  #auth .btn { width: 100%; }
+  .pm-quick {
+    background: linear-gradient(180deg, #34d399, #059669) !important; color: #04130c !important;
+    box-shadow: 0 8px 20px -10px #10b981 !important;
+  }
+  .cal-day h4 { color: var(--primary-h); }
+</style>
+</head>
+<body>
+
+<!-- ================= GIRIS EKRANI ================= -->
+<div id="auth">
+  <div class="auth-box">
+    <div class="brand">
+      <span class="logo">D</span>
+      <h1>DevTrack</h1>
+      <p>Devam etmek için giriş yapın</p>
+    </div>
+    <div class="card">
+      <label>E-posta</label><input id="a-email" placeholder="ali@x.com" autocomplete="username">
+      <label>Parola</label><input id="a-password" type="password" placeholder="••••••" autocomplete="current-password">
+
+      <button class="btn" id="auth-submit" onclick="submitAuth()">Giriş Yap</button>
+
+      <div class="or"><span>veya</span></div>
+      <button class="btn pm-quick" onclick="quickPM()">🔑 PM olarak panele gir</button>
+      <p class="hint" id="auth-hint">Yönetim paneline hızlı giriş: <b>pm@vbt.com</b>. Diğer hesapları PM oluşturur.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ================= UYGULAMA ================= -->
+<div id="app">
+<header>
+  <div>
+    <h1><span class="logo">D</span> DevTrack</h1>
+    <p>Takım ve görev takip paneli</p>
+  </div>
+  <div class="who">
+    <a href="/swagger-ui/index.html" target="_blank">Swagger API ↗</a>
+    <div class="me" id="me-info"></div>
+    <button onclick="logout()">Çıkış</button>
+  </div>
+</header>
+
+<nav>
+  <button class="tab-btn active" data-tab="users" data-roles="ANALYST,PROJECT_MANAGER">Kullanıcılar</button>
+  <button class="tab-btn" data-tab="projects">Projeler</button>
+  <button class="tab-btn" data-tab="tasks">Görevler</button>
+  <button class="tab-btn" data-tab="calendar">Takvim</button>
+  <button class="tab-btn" data-tab="report">Rapor</button>
+</nav>
+
+<main>
+  <!-- ================= USERS ================= -->
+  <section id="users" class="tab active">
+    <div class="grid">
+      <!-- Yalnizca PM gorur: kullanici olusturma paneli -->
+      <div class="card pm-only" id="user-create-card">
+        <h2>Yeni Kullanıcı (PM)</h2>
+        <label>İsim</label><input id="u-name" placeholder="Ali Veli">
+        <label>E-posta</label><input id="u-email" placeholder="ali@x.com">
+        <label>Parola</label><input id="u-password" type="password" placeholder="••••••">
+        <label>Rol (PM atar)</label><select id="u-role"></select>
+        <button class="btn" onclick="createUser()">Kullanıcı Oluştur</button>
+        <p class="hint">Kullanıcı sadece giriş yapar; rolü burada siz atarsınız. Kendiliğinden kayıt yoktur.</p>
+      </div>
+      <div class="card">
+        <div class="row-head"><h2>Kullanıcılar ve Projeleri</h2><button class="mini" onclick="loadUsers()">Yenile</button></div>
+        <p class="hint">Kim hangi projede? Projesi olmayanlar "Projede değil" olarak işaretlidir.</p>
+        <div class="filters">
+          <select id="f-user-project"><option value="">Proje (hepsi)</option></select>
+          <select id="f-user-role"><option value="">Rol (hepsi)</option></select>
+          <button class="mini" onclick="renderUsers()">Filtrele</button>
+        </div>
+        <div id="users-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PROJECTS ================= -->
+  <section id="projects" class="tab">
+    <div class="grid">
+      <!-- Proje olusturma / kisi ekleme yalnizca PM'e aittir -->
+      <div class="card" data-roles="PROJECT_MANAGER">
+        <h2>Yeni Proje</h2>
+        <label>Ad</label><input id="p-name" placeholder="DevTeam">
+        <label>Açıklama</label><input id="p-desc" placeholder="...">
+        <label>Başlangıç tarihi</label><input id="p-start" type="date">
+        <button class="btn" onclick="createProject()">Oluştur</button>
+        <hr style="margin:18px 0;border-color:var(--border)">
+        <h2>Projeye Kişi Ekle</h2>
+        <label>Proje</label><select id="m-project"></select>
+        <label>Eklenecek kullanıcı</label><select id="m-user"></select>
+        <button class="btn" onclick="addMember()">Ekle</button>
+        <p class="hint">İşlemi giriş yapan hesap yapar (PROJECT_MANAGER olmalı).</p>
+      </div>
+      <div class="card">
+        <div class="row-head"><h2>Projeler</h2><button class="mini" onclick="loadProjects()">Yenile</button></div>
+        <div id="projects-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TASKS ================= -->
+  <section id="tasks" class="tab">
+    <div class="grid">
+      <!-- Gorev/bug olusturmayi yalnizca ANALYST yapabilir; diger roller bu formu gormez -->
+      <div class="card" data-roles="ANALYST">
+        <h2>Yeni Görev / Bug</h2>
+        <label>Tür</label>
+        <select id="t-type">
+          <option value="TASK">Görev</option>
+          <option value="BUG">🐞 Bug (hata)</option>
+        </select>
+        <label>Başlık</label><input id="t-title" placeholder="Login API">
+        <label>Açıklama</label><textarea id="t-desc" rows="2" placeholder="Detay / hata adımları…"></textarea>
+        <label>Bölüm (section)</label><select id="t-section"></select>
+        <label>Öncelik</label><select id="t-priority"></select>
+        <label>Son tarih (dueDate)</label><input id="t-due" type="date">
+        <label>Proje</label><select id="t-project"></select>
+        <label>Atanan (başlangıç — yalnızca ANALYST)</label><select id="t-assignee"></select>
+        <button class="btn" onclick="createTask()">Oluştur</button>
+        <p class="hint">Görevi giriş yapan hesap oluşturur (ANALYST olmalı). Görev ilk aşamada (Analiz Backlog) başladığı için başlangıç ataması yalnızca ANALYST olabilir.</p>
+      </div>
+      <div class="card">
+        <div class="row-head"><h2>Görev Panosu</h2><button class="mini" onclick="loadTasks()">Yenile</button></div>
+        <div class="filters">
+          <select id="f-type">
+            <option value="">Tür (hepsi)</option>
+            <option value="TASK">Görev</option>
+            <option value="BUG">🐞 Bug</option>
+          </select>
+          <select id="f-section"><option value="">Bölüm (hepsi)</option></select>
+          <select id="f-priority"><option value="">Öncelik (hepsi)</option></select>
+          <select id="f-assignee"><option value="">Kullanıcı (hepsi)</option></select>
+          <button class="mini" onclick="loadTasks()">Filtrele</button>
+        </div>
+        <p class="hint">Görevler aşamalarına göre kolonlarda durur. "İlerlet →" ile bir sonraki aşamaya taşınır ve kime atanacağını sen seçersin.</p>
+        <div id="board" class="board"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TAKVIM ================= -->
+  <section id="calendar" class="tab">
+    <div class="card">
+      <div class="row-head"><h2>Takvim — "X. günde ne yaptım?"</h2></div>
+      <p class="hint">Seçilen tarih aralığında güne göre yapılan işler (görev açma, faz geçişi, yorum, dosya). PM istediği kullanıcıyı seçebilir; diğer roller yalnızca kendi günlerini görür.</p>
+      <div class="filters">
+        <select id="cal-user" class="pm-only" style="display:none"><option value="">Kendim</option></select>
+        <input id="cal-start" type="date" title="Başlangıç">
+        <input id="cal-end" type="date" title="Bitiş">
+        <button class="mini" onclick="loadCalendar()">Getir</button>
+      </div>
+      <div id="calendar-list"></div>
+    </div>
+  </section>
+
+  <!-- ================= REPORT ================= -->
+  <section id="report" class="tab">
+    <div class="card" style="margin-bottom:20px">
+      <div class="row-head"><h2>Proje Olay Günlüğü</h2></div>
+      <p class="hint">"X projesinde sırasıyla neler olmuş?" — en yeni olay üstte.</p>
+      <div class="filters">
+        <select id="a-project"><option value="">Proje seçin…</option></select>
+        <button class="mini" onclick="loadActivity()">Görüntüle</button>
+      </div>
+      <div id="activity-list"></div>
+    </div>
+    <div class="card">
+      <div class="row-head"><h2>Çalışma Kaydı Raporu</h2></div>
+      <div class="filters">
+        <select id="r-project"><option value="">Proje (hepsi)</option></select>
+        <select id="r-role"><option value="">Rol (hepsi)</option></select>
+        <input id="r-start" type="date" title="Başlangıç">
+        <input id="r-end" type="date" title="Bitiş">
+        <button class="mini" onclick="loadReport()">Raporla</button>
+      </div>
+      <div id="report-list"></div>
+    </div>
+  </section>
+</main>
+</div>
+
+<!-- ================= ILERLET MODALI ================= -->
+<div id="advance-modal" class="modal-overlay">
+  <div class="modal">
+    <h2>Görevi İlerlet</h2>
+    <p id="adv-desc" class="hint"></p>
+    <label id="adv-label">Kime atansın?</label>
+    <select id="adv-assignee"></select>
+    <label>Devir notu (opsiyonel) <span id="adv-note-by" class="hint" style="display:inline"></span></label>
+    <textarea id="adv-note" rows="3" placeholder="Bu aşamada ne yapıldı, sıradakine ne lazım?"></textarea>
+    <div class="modal-actions">
+      <button class="mini ghost" onclick="closeAdvance()">Vazgeç</button>
+      <button class="mini" id="adv-confirm" onclick="confirmAdvance()">İlerlet →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= YORUM & NOT MODALI ================= -->
+<div id="notes-modal" class="modal-overlay">
+  <div class="modal">
+    <h2 id="notes-title">Yorumlar & Devir Notları</h2>
+    <div id="notes-list"></div>
+
+    <label>Ekli dosyalar (ss/görsel)</label>
+    <div id="att-list" class="att-grid"></div>
+    <label>Dosya ekle <span class="hint" style="display:inline">— görsel atarsanız ekran görüntüsü olarak algılanır</span></label>
+    <input id="att-file" type="file">
+    <button class="mini" style="margin-top:8px" onclick="uploadAttachment()">Dosyayı Yükle</button>
+
+    <label style="margin-top:14px">Yorum ekle</label>
+    <textarea id="new-comment" rows="2" placeholder="Bu göreve yorum yaz…"></textarea>
+    <div class="modal-actions">
+      <button class="mini ghost" onclick="closeNotes()">Kapat</button>
+      <button class="mini" onclick="addComment()">Yorum Ekle</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= KULLANICI DUZENLE MODALI ================= -->
+<div id="user-edit-modal" class="modal-overlay">
+  <div class="modal">
+    <h2>Kullanıcıyı Düzenle</h2>
+    <label>İsim</label><input id="eu-name">
+    <label>E-posta</label><input id="eu-email">
+    <label>Rol</label><select id="eu-role"></select>
+    <label>Yeni parola <span class="hint" style="display:inline">— boş bırakırsan değişmez</span></label>
+    <input id="eu-password" type="password" placeholder="••••••">
+    <div class="modal-actions">
+      <button class="mini ghost" onclick="closeUserEdit()">Vazgeç</button>
+      <button class="mini" onclick="saveUser()">Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= PROJE DUZENLE MODALI ================= -->
+<div id="project-edit-modal" class="modal-overlay">
+  <div class="modal">
+    <h2>Projeyi Düzenle</h2>
+    <label>Ad</label><input id="ep-name">
+    <label>Açıklama</label><input id="ep-desc">
+    <label>Başlangıç tarihi</label><input id="ep-start" type="date">
+    <div class="modal-actions">
+      <button class="mini ghost" onclick="closeProjectEdit()">Vazgeç</button>
+      <button class="mini" onclick="saveProject()">Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+  // ==== Enum degerleri (backend ile ayni) ====
+  const ROLES = ["ANALYST","BACKEND_DEVELOPER","FRONTEND_DEVELOPER","DEVOPS_DEVELOPER","DATA_DEVELOPER","TESTER","PROJECT_MANAGER"];
+  const SECTIONS = ["ANALYSIS","BACKEND","FRONTEND","DEVOPS","DATA","TEST"];
+  const PRIORITIES = ["LOW","MEDIUM","HIGH"];
+
+  // ==== Asama sirasi (soldan saga) ve Turkce etiketleri (backend ile ayni sira) ====
+  const STATUS_ORDER = [
+    "PHASE","ANALYSIS_BACKLOG","DOC_PREPARATION","DOC_REVISION","COMPLETED_ANALYSIS",
+    "DEVELOPMENT_BACKLOG","IN_DEVELOPMENT","DEVELOPMENT_COMPLETED",
+    "TEST_BACKLOG","IN_TEST","TEST_COMPLETED"
+  ];
+  const STATUS_LABEL = {
+    PHASE: "Faz", ANALYSIS_BACKLOG: "Analiz Backlog", DOC_PREPARATION: "Doküman Hazırlık",
+    DOC_REVISION: "Doküman Revizyon", COMPLETED_ANALYSIS: "Analiz Tamamlandı",
+    DEVELOPMENT_BACKLOG: "Geliştirme Backlog", IN_DEVELOPMENT: "Geliştirmede",
+    DEVELOPMENT_COMPLETED: "Geliştirme Tamamlandı", TEST_BACKLOG: "Test Backlog",
+    IN_TEST: "Testte", TEST_COMPLETED: "Test Tamamlandı"
+  };
+  function statusLabel(s) { return STATUS_LABEL[s] || s; }
+
+  // Bir sonraki asama (soldan saga). Son asamada null doner. Backend ile ayni kurallar.
+  function nextStatus(s) {
+    if (!s || s === "PHASE") return "ANALYSIS_BACKLOG";
+    if (s === "TEST_COMPLETED") return null;
+    const i = STATUS_ORDER.indexOf(s);
+    return i < 0 ? null : STATUS_ORDER[i + 1];
+  }
+
+  // Bir asamaya hangi rol atanmali? (backend targetRole ile ayni)
+  function targetRoleFor(status, section) {
+    switch (status) {
+      case "ANALYSIS_BACKLOG": case "DOC_PREPARATION": case "DOC_REVISION": case "COMPLETED_ANALYSIS":
+        return "ANALYST";
+      case "DEVELOPMENT_BACKLOG": case "IN_DEVELOPMENT": case "DEVELOPMENT_COMPLETED":
+        return devRoleForSection(section);
+      case "TEST_BACKLOG": case "IN_TEST": case "TEST_COMPLETED":
+        return "TESTER";
+      default: return null;
+    }
+  }
+  function devRoleForSection(section) {
+    switch (section) {
+      case "FRONTEND": return "FRONTEND_DEVELOPER";
+      case "DEVOPS": return "DEVOPS_DEVELOPER";
+      case "DATA": return "DATA_DEVELOPER";
+      default: return "BACKEND_DEVELOPER";
+    }
+  }
+  // Bir asamada gorevi alabilecek TUM roller (backend ile ayni).
+  // Gelistirme asamalarinda tum gelistiriciler uygundur (yalnizca backend degil).
+  const DEV_ROLES = ["BACKEND_DEVELOPER","FRONTEND_DEVELOPER","DEVOPS_DEVELOPER","DATA_DEVELOPER"];
+  function eligibleRolesFor(status) {
+    switch (status) {
+      case "ANALYSIS_BACKLOG": case "DOC_PREPARATION": case "DOC_REVISION": case "COMPLETED_ANALYSIS":
+        return ["ANALYST"];
+      case "DEVELOPMENT_BACKLOG": case "IN_DEVELOPMENT": case "DEVELOPMENT_COMPLETED":
+        return DEV_ROLES;
+      case "TEST_BACKLOG": case "IN_TEST": case "TEST_COMPLETED":
+        return ["TESTER"];
+      default: return [];
+    }
+  }
+
+  // ==== Oturum durumu (JWT) ====
+  const TOKEN_KEY = "vbt_token";
+  const USER_KEY  = "vbt_user";
+  function getToken() { return localStorage.getItem(TOKEN_KEY); }
+  function getMe()    { try { return JSON.parse(localStorage.getItem(USER_KEY)); } catch { return null; } }
+  function setSession(auth) {
+    localStorage.setItem(TOKEN_KEY, auth.token);
+    localStorage.setItem(USER_KEY, JSON.stringify({ id: auth.id, name: auth.name, email: auth.email, role: auth.role }));
+  }
+  function clearSession() { localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(USER_KEY); }
+
+  // ==== Tek merkezi API cagirici (fetch sarmalayici) ====
+  // Her istekte Authorization: Bearer <token> gonderir. 401/403 gelirse oturumu kapatir.
+  async function api(method, url, body) {
+    const opts = { method, headers: {} };
+    const token = getToken();
+    if (token) opts.headers["Authorization"] = "Bearer " + token;
+    if (body !== undefined) { opts.headers["Content-Type"] = "application/json"; opts.body = JSON.stringify(body); }
+    const res = await fetch(url, opts);
+    if (res.status === 401 || res.status === 403) {
+      clearSession(); showAuth();
+      throw new Error("Oturum geçersiz, lütfen tekrar giriş yapın");
+    }
+    const text = await res.text();
+    const data = text ? JSON.parse(text) : null;
+    if (!res.ok) {
+      let msg = data?.message || ("HTTP " + res.status);
+      if (data?.fieldErrors) msg += "\n" + Object.entries(data.fieldErrors).map(([k,v]) => `• ${k}: ${v}`).join("\n");
+      throw new Error(msg);
+    }
+    return data;
+  }
+
+  function toast(msg, ok = true) {
+    const t = document.getElementById("toast");
+    t.textContent = msg; t.className = "toast show " + (ok ? "ok" : "err");
+    setTimeout(() => t.className = "toast", 3500);
+  }
+
+  function fillSelect(el, values, placeholder) {
+    el.innerHTML = (placeholder ? `<option value="">${placeholder}</option>` : "") +
+      values.map(v => `<option value="${v}">${v}</option>`).join("");
+  }
+
+  // ==== GIRIS ====
+  // Kendiliginden kayit yoktur; kullanicilari PM olusturur. Ekranda yalnizca login vardir.
+  async function submitAuth() {
+    try {
+      const email = v("a-email"), password = v("a-password");
+      if (!email || !password) return toast("E-posta ve parola gerekli", false);
+      const auth = await api("POST", "/api/auth/login", { email, password });
+      setSession(auth);
+      enterApp();
+      toast(`Hoş geldin, ${auth.name} ✔`);
+    } catch (e) { toast(e.message, false); }
+  }
+
+  // Enter tusuyla giris
+  document.getElementById("a-password").addEventListener("keydown", e => { if (e.key === "Enter") submitAuth(); });
+
+  // Tek tusla PM girisi: alanlari doldurur ve giris yapar. Basarisiz olursa
+  // (or. parola degistiyse) alanlar dolu kalir, kullanici duzenleyip tekrar dener.
+  const PM_EMAIL = "pm@vbt.com", PM_PASS = "12345678";
+  function quickPM() {
+    document.getElementById("a-email").value = PM_EMAIL;
+    document.getElementById("a-password").value = PM_PASS;
+    submitAuth();
+  }
+
+  function logout() { clearSession(); showAuth(); }
+
+  function showAuth() {
+    document.getElementById("app").style.display = "none";
+    document.getElementById("auth").style.display = "flex";
+    document.getElementById("a-password").value = "";
+  }
+
+  function enterApp() {
+    document.getElementById("auth").style.display = "none";
+    document.getElementById("app").style.display = "block";
+    const me = getMe();
+    if (me) document.getElementById("me-info").innerHTML = `<b>${me.name}</b>${me.role}`;
+    // Rol bazli arayuz: PM'e ozel kontroller yalnizca PM'de gorunur
+    document.body.classList.toggle("is-pm", isPM());
+    // Takvim kullanici secimi PM'e ozel (kisisel rapor); gorev panosu filtresi herkese acik
+    document.getElementById("cal-user").style.display = isPM() ? "" : "none";
+    applyRoleVisibility();   // role gore form/butonlari goster-gizle
+    // Kullanicilar sekmesi yalnizca ANALYST + PM icin; digerleri Gorevler'e dusurulur
+    if (!["ANALYST","PROJECT_MANAGER"].includes((getMe()||{}).role)) activateTab("tasks");
+    loadUsers(); loadProjects(); loadTasks();
+  }
+
+  // ==== Tab gecisleri ====
+  document.querySelectorAll(".tab-btn").forEach(b => b.onclick = () => {
+    document.querySelectorAll(".tab-btn").forEach(x => x.classList.remove("active"));
+    document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+    b.classList.add("active");
+    document.getElementById(b.dataset.tab).classList.add("active");
+  });
+
+  // ==== USERS (kim hangi projede) ====
+  async function loadUsers() {
+    const users = await api("GET", "/api/users");
+    refreshUserSelects(users);
+    renderUsers();
+  }
+  function renderUsers() {
+    const fp = v("f-user-project"), fr = v("f-user-role");
+    let list = USERS_CACHE;
+    if (fr) list = list.filter(u => u.role === fr);
+    if (fp === "__none__") list = list.filter(u => !(u.projectNames || []).length);
+    else if (fp) list = list.filter(u => (u.projectNames || []).includes(fp));
+
+    const heads = ["ID","İsim","E-posta","Rol","Projeler"];
+    const rows = list.map(u => [u.id, u.name, u.email, badge(u.role), projectsCell(u)]);
+    // Islem sutunu yalnizca PM'e gorunur (silme/guncelleme backend'de de PM'e ait)
+    if (isPM()) { heads.push("İşlem"); rows.forEach((r,i) => r.push(userActions(list[i]))); }
+    document.getElementById("users-list").innerHTML = list.length ? table(heads, rows)
+      : empty("Eşleşen kullanıcı yok.");
+  }
+  function userActions(u) {
+    return `<span class="act">
+      <button class="mini ghost2" onclick="editUser(${u.id})">Düzenle</button>
+      <button class="mini danger" onclick="deleteUser(${u.id})">Sil</button>
+    </span>`;
+  }
+  // ---- Kullanici sil / duzenle (PM) ----
+  async function deleteUser(id) {
+    const u = USERS_CACHE.find(x => x.id === id);
+    if (!confirm(`"${u ? u.name : '#'+id}" kullanıcısını silmek istediğine emin misin?`)) return;
+    try { await api("DELETE", `/api/users/${id}`); toast("Kullanıcı silindi ✔"); loadUsers(); }
+    catch (e) { toast(e.message, false); }
+  }
+  let editUserId = null;
+  function editUser(id) {
+    const u = USERS_CACHE.find(x => x.id === id); if (!u) return;
+    editUserId = id;
+    document.getElementById("eu-name").value = u.name;
+    document.getElementById("eu-email").value = u.email;
+    fillSelect(document.getElementById("eu-role"), ROLES);
+    document.getElementById("eu-role").value = u.role;
+    document.getElementById("eu-password").value = "";
+    document.getElementById("user-edit-modal").classList.add("show");
+  }
+  function closeUserEdit() { document.getElementById("user-edit-modal").classList.remove("show"); editUserId = null; }
+  async function saveUser() {
+    if (editUserId == null) return;
+    const body = {
+      name: v("eu-name"), email: v("eu-email"), role: v("eu-role"),
+      password: v("eu-password") || null   // bos ise parola degismez
+    };
+    if (!body.name || !body.email) return toast("İsim ve e-posta gerekli", false);
+    try {
+      await api("PUT", `/api/users/${editUserId}`, body);
+      toast("Kullanıcı güncellendi ✔"); closeUserEdit(); loadUsers();
+    } catch (e) { toast(e.message, false); }
+  }
+  // Uye oldugu projeler; hicbirinde degilse acikca belirt
+  function projectsCell(u) {
+    const ps = u.projectNames || [];
+    return ps.length ? ps.map(p => badge(p, "green")).join(" ") : badge("Projede değil", "amber");
+  }
+  let USERS_CACHE = [];
+  function refreshUserSelects(users) {
+    USERS_CACHE = users;
+    document.getElementById("m-user").innerHTML =
+      users.map(u => `<option value="${u.id}">${u.name} (${u.role})</option>`).join("");
+    // Gorev ilk asamada (ANALYSIS_BACKLOG) baslar; baslangic atamasi ANALYST olmali
+    const analysts = users.filter(u => u.role === "ANALYST");
+    document.getElementById("t-assignee").innerHTML =
+      '<option value="">— (opsiyonel)</option>' +
+      analysts.map(u => `<option value="${u.id}">${u.name}</option>`).join("");
+    // PM'e ozel: gorev panosu kullanici filtresi + takvim kullanici secimi (tum kullanicilar)
+    const userOpts = users.map(u => `<option value="${u.id}">${u.name} (${u.role})</option>`).join("");
+    document.getElementById("f-assignee").innerHTML = '<option value="">Kullanıcı (hepsi)</option>' + userOpts;
+    document.getElementById("cal-user").innerHTML = '<option value="">Kendim</option>' + userOpts;
+  }
+
+  // ==== PROJECTS ====
+  async function createProject() {
+    try {
+      const body = { name: v("p-name"), description: v("p-desc"), startDate: v("p-start") || null };
+      await api("POST", "/api/projects", body);
+      toast("Proje oluşturuldu ✔");
+      clear("p-name","p-desc"); loadProjects();
+    } catch (e) { toast(e.message, false); }
+  }
+  let PROJECTS_CACHE = [];
+  async function loadProjects() {
+    const projects = await api("GET", "/api/projects");
+    PROJECTS_CACHE = projects;
+    const heads = ["ID","Ad","Açıklama","Başlangıç","Üye","Görev"];
+    const rows = projects.map(p => [p.id, p.name, p.description ?? "-", p.startDate ?? "-", p.memberCount, p.taskCount]);
+    if (isPM()) { heads.push("İşlem"); rows.forEach((r,i) => r.push(projectActions(projects[i]))); }
+    document.getElementById("projects-list").innerHTML = projects.length ? table(heads, rows) : empty();
+    const opts = projects.map(p => `<option value="${p.id}">${p.name}</option>`).join("");
+    ["m-project","t-project","r-project","a-project"].forEach(id => {
+      const el = document.getElementById(id);
+      const keep = id === "r-project" ? '<option value="">Proje (hepsi)</option>'
+        : id === "a-project" ? '<option value="">Proje seçin…</option>' : "";
+      el.innerHTML = keep + opts;
+    });
+    // Kullanicilar sekmesindeki proje filtresi (deger = proje ADI, projectNames ile eslesir)
+    document.getElementById("f-user-project").innerHTML =
+      '<option value="">Proje (hepsi)</option><option value="__none__">Projede değil</option>' +
+      projects.map(p => `<option value="${p.name}">${p.name}</option>`).join("");
+  }
+  async function addMember() {
+    try {
+      const pid = v("m-project"), uid = v("m-user");
+      // actorId artik gonderilmez; islemi giris yapan hesap yapar
+      await api("POST", `/api/projects/${pid}/members?userId=${uid}`);
+      toast("Kişi projeye eklendi ✔"); loadProjects();
+    } catch (e) { toast(e.message, false); }
+  }
+  function projectActions(p) {
+    return `<span class="act">
+      <button class="mini ghost2" onclick="editProject(${p.id})">Düzenle</button>
+      <button class="mini danger" onclick="deleteProject(${p.id})">Sil</button>
+    </span>`;
+  }
+  // ---- Proje sil / duzenle ----
+  async function deleteProject(id) {
+    const p = PROJECTS_CACHE.find(x => x.id === id);
+    if (!confirm(`"${p ? p.name : '#'+id}" projesini silmek istediğine emin misin?`)) return;
+    try { await api("DELETE", `/api/projects/${id}`); toast("Proje silindi ✔"); loadProjects(); loadTasks(); }
+    catch (e) { toast(e.message, false); }
+  }
+  let editProjectId = null;
+  function editProject(id) {
+    const p = PROJECTS_CACHE.find(x => x.id === id); if (!p) return;
+    editProjectId = id;
+    document.getElementById("ep-name").value = p.name;
+    document.getElementById("ep-desc").value = p.description ?? "";
+    document.getElementById("ep-start").value = p.startDate ?? "";
+    document.getElementById("project-edit-modal").classList.add("show");
+  }
+  function closeProjectEdit() { document.getElementById("project-edit-modal").classList.remove("show"); editProjectId = null; }
+  async function saveProject() {
+    if (editProjectId == null) return;
+    const body = { name: v("ep-name"), description: v("ep-desc") || null, startDate: v("ep-start") || null };
+    if (!body.name) return toast("Ad gerekli", false);
+    try {
+      await api("PUT", `/api/projects/${editProjectId}`, body);
+      toast("Proje güncellendi ✔"); closeProjectEdit(); loadProjects();
+    } catch (e) { toast(e.message, false); }
+  }
+
+  // ==== TASKS ====
+  async function createTask() {
+    try {
+      const body = {
+        title: v("t-title"), type: v("t-type"), description: v("t-desc") || null,
+        section: v("t-section"), priority: v("t-priority"),
+        dueDate: v("t-due") || null,
+        projectId: v("t-project") || null,
+        assigneeId: v("t-assignee") || null
+      };
+      // actorId artik gonderilmez; gorevi giris yapan hesap olusturur
+      await api("POST", "/api/tasks", body);
+      toast((body.type === "BUG" ? "Bug" : "Görev") + " oluşturuldu ✔"); clear("t-title","t-desc"); loadTasks();
+    } catch (e) { toast(e.message, false); }
+  }
+  let TASKS_CACHE = [];
+  async function loadTasks() {
+    const qs = new URLSearchParams({ size: "200", sort: "id,asc" });
+    if (v("f-type")) qs.set("type", v("f-type"));
+    if (v("f-section")) qs.set("section", v("f-section"));
+    if (v("f-priority")) qs.set("priority", v("f-priority"));
+    // Pano herkese acik; istege bagli kullaniciya gore filtre (herkes kullanabilir)
+    if (v("f-assignee")) qs.set("assigneeId", v("f-assignee"));
+    const page = await api("GET", "/api/tasks?" + qs.toString());
+    TASKS_CACHE = page.content || [];
+    renderBoard(TASKS_CACHE);
+  }
+
+  // Gorevleri asamalarina gore kolonlara yerlestir (soldan saga)
+  function renderBoard(tasks) {
+    const present = new Set(tasks.map(t => t.status));
+    // PHASE kolonu sadece o asamada gorev varsa gosterilir
+    const cols = STATUS_ORDER.filter(s => s !== "PHASE" || present.has("PHASE"));
+    const byStatus = {};
+    cols.forEach(s => byStatus[s] = []);
+    tasks.forEach(t => { (byStatus[t.status] = byStatus[t.status] || []).push(t); });
+
+    document.getElementById("board").innerHTML = cols.map(s => {
+      const items = byStatus[s] || [];
+      const done = s === "TEST_COMPLETED";
+      const blocks = items.length ? items.map(t => blockHtml(t)).join("") : empty("—");
+      return `<div class="col ${done ? "done" : ""}">
+        <h3><span>${statusLabel(s)}</span><span class="count">${items.length}</span></h3>
+        ${blocks}
+      </div>`;
+    }).join("");
+  }
+
+  function blockHtml(t) {
+    const last = t.status === "TEST_COMPLETED";
+    // Sol ustte tur rozeti: BUG kirmizi, TASK mavi
+    const typeBadge = t.type === "BUG"
+      ? `<span class="type-badge bug">🐞 BUG</span>`
+      : `<span class="type-badge task">GÖREV</span>`;
+    // Gorev silme yalnizca ANALYST'e gorunur (backend de ANALYST'e kilitli)
+    const delBtn = isAnalyst()
+      ? `<button class="block-del" title="Görevi sil" onclick="deleteTask(${t.id})">🗑</button>` : "";
+    return `<div class="block">
+      <div class="block-top">${typeBadge}${delBtn}</div>
+      <div class="t">${t.title}</div>
+      <div class="meta">Atanan: <b>${t.assigneeName ?? "—"}</b></div>
+      <div class="meta">Proje: ${t.projectName ?? "—"}</div>
+      <div class="meta">Öncelik: ${t.priority ?? "—"}</div>
+      <div class="meta" style="cursor:pointer;color:var(--primary-h)" onclick="openNotes(${t.id})">💬 Yorum & not (${t.commentCount})</div>
+      <button class="adv" onclick="openAdvance(${t.id})" ${last ? "disabled" : ""}>
+        ${last ? "Tamamlandı" : "İlerlet →"}
+      </button>
+    </div>`;
+  }
+
+  // ==== Ilerlet: kime atanacagini SEC, sonra ilerlet ====
+  let advTaskId = null;
+  function openAdvance(id) {
+    const task = TASKS_CACHE.find(t => t.id === id);
+    if (!task) return;
+    const next = nextStatus(task.status);
+    if (!next) return toast("Görev zaten son aşamada", false);
+
+    advTaskId = id;
+    const roles = eligibleRolesFor(next);
+    document.getElementById("adv-desc").textContent =
+      `${task.title}: ${statusLabel(task.status)} → ${statusLabel(next)}`;
+
+    const sel = document.getElementById("adv-assignee");
+    const lbl = document.getElementById("adv-label");
+    const confirmBtn = document.getElementById("adv-confirm");
+    confirmBtn.disabled = false;
+    if (roles.length) {
+      const eligible = USERS_CACHE.filter(u => roles.includes(u.role));
+      // Gelistirme asamasinda birden cok rol uygun; kisa bir etiket goster
+      const roleLabel = roles.length > 1 ? "herhangi bir geliştirici" : roles[0];
+      lbl.textContent = `Kime atansın? (${roleLabel})`;
+      if (eligible.length) {
+        sel.innerHTML = eligible.map(u => `<option value="${u.id}">${u.name} (${u.role})</option>`).join("");
+        sel.disabled = false;
+      } else {
+        // Uygun rolde kimse yoksa ilerletmeye izin verme
+        sel.innerHTML = `<option value="">Uygun rolde kullanıcı yok</option>`;
+        sel.disabled = true;
+        confirmBtn.disabled = true;
+        document.getElementById("adv-desc").textContent +=
+          ` — uygun rolde kullanıcı olmadığı için ilerletilemez.`;
+      }
+    } else {
+      lbl.textContent = "Bu aşama için atama gerekmiyor";
+      sel.innerHTML = `<option value="">—</option>`;
+      sel.disabled = true;
+    }
+    document.getElementById("adv-note").value = "";
+    // Devir notu, görevi yapan (mevcut atanan) adına kaydedilir
+    document.getElementById("adv-note-by").textContent =
+      task.assigneeName ? `— ${task.assigneeName} adına` : "— (atanan yok, senin adına)";
+    document.getElementById("advance-modal").classList.add("show");
+  }
+  function closeAdvance() {
+    document.getElementById("advance-modal").classList.remove("show");
+    advTaskId = null;
+  }
+  async function confirmAdvance() {
+    if (advTaskId == null) return;
+    try {
+      const assigneeId = document.getElementById("adv-assignee").value;
+      const note = document.getElementById("adv-note").value.trim();
+      // assigneeId + devir notu gövdede gönderilir
+      const body = {
+        assigneeId: assigneeId ? Number(assigneeId) : null,
+        note: note || null
+      };
+      const t = await api("POST", `/api/tasks/${advTaskId}/advance`, body);
+      toast(`Görev ilerledi → ${statusLabel(t.status)} (atanan: ${t.assigneeName ?? "—"})`);
+      closeAdvance();
+      loadTasks();
+    } catch (e) { toast(e.message, false); }
+  }
+
+  // ==== Yorumlar & devir notlarini goster / ekle ====
+  let notesTaskId = null;
+  async function openNotes(taskId) {
+    notesTaskId = taskId;
+    document.getElementById("new-comment").value = "";
+    document.getElementById("notes-modal").classList.add("show");
+    await refreshNotes();
+  }
+  async function refreshNotes() {
+    try {
+      const task = TASKS_CACHE.find(t => t.id === notesTaskId);
+      document.getElementById("notes-title").textContent =
+        `Yorumlar & Notlar — ${task ? task.title : "#" + notesTaskId}`;
+      const list = document.getElementById("notes-list");
+      list.innerHTML = `<div class="empty">Yükleniyor…</div>`;
+      const notes = await api("GET", `/api/comments/task/${notesTaskId}`);
+      list.innerHTML = notes.length ? notes.map(n => `
+        <div class="note-item">
+          <div class="head"><b>${n.authorName ?? "—"}</b><span>${fmtDate(n.createdAt)}</span></div>
+          <div class="body">${n.content}</div>
+        </div>`).join("") : empty("Henüz yorum/not yok.");
+      await refreshAttachments();
+    } catch (e) { toast(e.message, false); }
+  }
+
+  // ==== Ek dosyalar (ss/gorsel) ====
+  async function refreshAttachments() {
+    const box = document.getElementById("att-list");
+    try {
+      const atts = await api("GET", `/api/tasks/${notesTaskId}/attachments`);
+      if (!atts.length) { box.innerHTML = `<div class="empty" style="width:100%">Ek dosya yok.</div>`; return; }
+      box.innerHTML = atts.map(a => `
+        <div class="att" title="${a.aiSummary || ""}">
+          ${a.image ? `<img data-url="${a.downloadUrl}" onclick="openImage('${a.downloadUrl}')">` : `📄`}
+          <div>${a.image ? "🖼️ görsel" : "dosya"}</div>
+          <a href="#" onclick="openImage('${a.downloadUrl}');return false">${a.originalName}</a>
+        </div>`).join("");
+      // Gorseller auth gerektirdigi icin blob olarak yuklenir
+      box.querySelectorAll("img[data-url]").forEach(img => loadAuthedImage(img, img.dataset.url));
+    } catch (e) { box.innerHTML = empty("Ekler yüklenemedi."); }
+  }
+  // Authorization basligiyla gorseli cek, object URL olarak goster
+  async function loadAuthedImage(imgEl, url) {
+    try {
+      const res = await fetch(url, { headers: { Authorization: "Bearer " + getToken() } });
+      if (!res.ok) return;
+      imgEl.src = URL.createObjectURL(await res.blob());
+    } catch {}
+  }
+  async function openImage(url) {
+    try {
+      const res = await fetch(url, { headers: { Authorization: "Bearer " + getToken() } });
+      if (!res.ok) return toast("Dosya açılamadı", false);
+      window.open(URL.createObjectURL(await res.blob()), "_blank");
+    } catch (e) { toast("Dosya açılamadı", false); }
+  }
+  async function uploadAttachment() {
+    if (notesTaskId == null) return;
+    const input = document.getElementById("att-file");
+    if (!input.files || !input.files.length) return toast("Önce bir dosya seçin", false);
+    const fd = new FormData();
+    fd.append("file", input.files[0]);
+    try {
+      const res = await fetch(`/api/tasks/${notesTaskId}/attachments`, {
+        method: "POST",
+        headers: { Authorization: "Bearer " + getToken() },
+        body: fd
+      });
+      const text = await res.text();
+      const data = text ? JSON.parse(text) : null;
+      if (!res.ok) throw new Error(data?.message || ("HTTP " + res.status));
+      input.value = "";
+      toast(data?.image ? "Görsel eklendi — ekran görüntüsü olarak algılandı ✔" : "Dosya eklendi ✔");
+      await refreshAttachments();
+      loadTasks();
+    } catch (e) { toast(e.message, false); }
+  }
+  // Herkes (giris yapan) mevcut bir goreve yorum ekleyebilir
+  async function addComment() {
+    if (notesTaskId == null) return;
+    const content = document.getElementById("new-comment").value.trim();
+    if (!content) return toast("Yorum boş olamaz", false);
+    try {
+      await api("POST", "/api/comments", { content, taskId: notesTaskId });
+      document.getElementById("new-comment").value = "";
+      toast("Yorum eklendi ✔");
+      await refreshNotes();
+      loadTasks(); // kartlardaki sayaç guncellensin
+    } catch (e) { toast(e.message, false); }
+  }
+  function closeNotes() { document.getElementById("notes-modal").classList.remove("show"); notesTaskId = null; }
+  function fmtDate(s) { return s ? String(s).replace("T", " ").slice(0, 16) : "—"; }
+
+  // ==== REPORT ====
+  async function loadReport() {
+    const qs = new URLSearchParams();
+    if (v("r-project")) qs.set("projectId", v("r-project"));
+    if (v("r-role")) qs.set("role", v("r-role"));
+    if (v("r-start")) qs.set("startDate", v("r-start"));
+    if (v("r-end")) qs.set("endDate", v("r-end"));
+    const logs = await api("GET", "/api/reports/worklogs?" + qs.toString());
+    document.getElementById("report-list").innerHTML = logs.length ? table(
+      ["ID","Kullanıcı","Proje","Tarih"],
+      logs.map(w => [w.id, w.userName, w.projectName, w.date])
+    ) : empty("Kayıt yok. Görevleri 'İlerlet' ederek çalışma kaydı oluştur.");
+  }
+
+  // ==== Proje olay gunlugu ("x projesinde sirasiyla ne olmus") ====
+  const ACT_ICON = {
+    TASK_CREATED: "🆕", TASK_ADVANCED: "➡️", TASK_ASSIGNED: "👤",
+    COMMENT_ADDED: "💬", ATTACHMENT_ADDED: "📎"
+  };
+  async function loadActivity() {
+    const pid = v("a-project");
+    if (!pid) return toast("Önce bir proje seçin", false);
+    const logs = await api("GET", "/api/reports/activity?projectId=" + pid);
+    const box = document.getElementById("activity-list");
+    box.innerHTML = logs.length ? logs.map(a => `
+      <div class="cal-ev">
+        ${ACT_ICON[a.type] || "•"} <b>${a.actorName ?? "—"}</b> — ${a.message}
+        ${a.taskTitle ? `<span class="tt"> · ${a.taskTitle}</span>` : ""}
+        <span class="tt"> · ${fmtDate(a.createdAt)}</span>
+      </div>`).join("") : empty("Bu projede henüz olay yok.");
+  }
+
+  // ==== Takvim: "x. gunde ne yaptim" ====
+  async function loadCalendar() {
+    const qs = new URLSearchParams();
+    const start = v("cal-start"), end = v("cal-end");
+    if (!start || !end) return toast("Başlangıç ve bitiş tarihi seçin", false);
+    qs.set("startDate", start); qs.set("endDate", end);
+    if (isPM() && v("cal-user")) qs.set("userId", v("cal-user"));
+    const logs = await api("GET", "/api/reports/calendar?" + qs.toString());
+    // Gune gore grupla
+    const byDay = {};
+    logs.forEach(a => { const d = String(a.createdAt).slice(0,10); (byDay[d] = byDay[d] || []).push(a); });
+    const days = Object.keys(byDay).sort();
+    const box = document.getElementById("calendar-list");
+    box.innerHTML = days.length ? days.map(d => `
+      <div class="cal-day">
+        <h4>📅 ${d}</h4>
+        ${byDay[d].map(a => `<div class="cal-ev">${ACT_ICON[a.type] || "•"} ${a.message}
+          ${a.projectName ? `<span class="tt"> · ${a.projectName}</span>` : ""}
+          <span class="tt"> · ${fmtDate(a.createdAt).slice(11)}</span></div>`).join("")}
+      </div>`).join("") : empty("Bu aralıkta kayıt yok.");
+  }
+
+  // ==== Kullanici olusturma (yalnizca PM) ====
+  async function createUser() {
+    try {
+      const body = { name: v("u-name"), email: v("u-email"), password: v("u-password"), role: v("u-role") };
+      if (!body.name || !body.email || !body.password) return toast("İsim, e-posta ve parola gerekli", false);
+      await api("POST", "/api/users", body);
+      toast(`Kullanıcı oluşturuldu (${body.role}) ✔`);
+      clear("u-name","u-email","u-password");
+      loadUsers();
+    } catch (e) { toast(e.message, false); }
+  }
+
+  function isPM() { const me = getMe(); return me && me.role === "PROJECT_MANAGER"; }
+  function isAnalyst() { const me = getMe(); return me && me.role === "ANALYST"; }
+
+  // Bir sekmeyi programatik olarak aktif yap (nav butonu gizliyse yonlendirme icin)
+  function activateTab(name) {
+    document.querySelectorAll(".tab-btn").forEach(x => x.classList.remove("active"));
+    document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+    const btn = document.querySelector(`.tab-btn[data-tab="${name}"]`);
+    if (btn) btn.classList.add("active");
+    const sec = document.getElementById(name);
+    if (sec) sec.classList.add("active");
+  }
+
+  // Gorev sil (yalnizca ANALYST). Bagli yorum/dosya/aktivite backend'de temizlenir.
+  async function deleteTask(id) {
+    const t = TASKS_CACHE.find(x => x.id === id);
+    if (!confirm(`"${t ? t.title : '#'+id}" görevini silmek istediğine emin misin?`)) return;
+    try {
+      await api("DELETE", `/api/tasks/${id}`);
+      toast("Görev silindi ✔");
+      loadTasks();
+    } catch (e) { toast(e.message, false); }
+  }
+
+  // Rol bazli gorunurluk: data-roles="ROL1,ROL2" olan ogeler yalnizca izinli rollere gorunur.
+  // Boylece kullanamayacagi bir islemin butonu/formu o role hic gorunmez (tiklayip hata almaz).
+  function applyRoleVisibility() {
+    const role = (getMe() || {}).role;
+    document.querySelectorAll("[data-roles]").forEach(el => {
+      const allowed = el.dataset.roles.split(",").map(s => s.trim());
+      el.style.display = allowed.includes(role) ? "" : "none";
+    });
+    // Iki kolonlu grid'de bir kart gizlenirse kalan kart tam genislik alsin
+    document.querySelectorAll("main .grid").forEach(g => {
+      const anyHidden = Array.from(g.children).some(k => getComputedStyle(k).display === "none");
+      g.style.gridTemplateColumns = anyHidden ? "1fr" : "";
+    });
+  }
+
+  // ==== yardimcilar ====
+  function v(id) { return document.getElementById(id).value.trim(); }
+  function clear(...ids) { ids.forEach(id => document.getElementById(id).value = ""); }
+  function badge(txt, cls = "") { return `<span class="badge ${cls}">${txt}</span>`; }
+  function empty(msg = "Kayıt yok.") { return `<div class="empty">${msg}</div>`; }
+  function table(heads, rows) {
+    return `<table><thead><tr>${heads.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
+      rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("") + `</tbody></table>`;
+  }
+
+  // ==== ilk yukleme ====
+  fillSelect(document.getElementById("u-role"), ROLES);
+  fillSelect(document.getElementById("f-user-role"), ROLES, "Rol (hepsi)");
+  fillSelect(document.getElementById("t-section"), SECTIONS);
+  fillSelect(document.getElementById("t-priority"), PRIORITIES);
+  fillSelect(document.getElementById("f-section"), SECTIONS, "Bölüm (hepsi)");
+  fillSelect(document.getElementById("f-priority"), PRIORITIES, "Öncelik (hepsi)");
+  fillSelect(document.getElementById("r-role"), ROLES, "Rol (hepsi)");
+
+  // Token varsa dogrudan uygulamaya gir, yoksa giris ekranini goster
+  if (getToken()) enterApp(); else showAuth();
+</script>
+</body>
+</html>
